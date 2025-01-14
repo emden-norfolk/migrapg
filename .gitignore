@@ -1,3 +1,11 @@
+# Build
+migrapg
+build/
+
+# Vim
+*.swp
+*.swo
+
 # Prerequisites
 *.d
 
@@ -50,3 +58,23 @@ modules.order
 Module.symvers
 Mkfile.old
 dkms.conf
+
+# Makefile and configuration files.
+Makefile
+Makefile.in
+.aclocal.m4
+config.h
+config.h.in
+config.log
+config.status
+configure
+
+# Automake/autoconf directories
+.deps/
+autom4te.cache/
+m4/
+aclocal.m4
+compile
+depcomp
+install-sh
+missing
