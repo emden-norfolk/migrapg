@@ -19,3 +19,7 @@ autoreconf -i
 make
 sudo make install
 ```
+
+## Ideas
+
+https://github.com/pganalyze/libpg_query
