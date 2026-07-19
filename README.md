@@ -20,11 +20,29 @@ password file (`~/.pgpass`, or the file selected by `PGPASSFILE`). migrapg will
 rely on libpq for this lookup rather than parsing the password file itself, so
 the usual libpq matching, escaping, and file-permission rules apply.
 
+## Migration SQL limitations
+
+migrapg will manage the transaction surrounding each migration. Migration
+files must therefore not contain transaction-control statements such as
+`BEGIN`, `START TRANSACTION`, `COMMIT`, or `ROLLBACK`, because they would
+interfere with the transaction used to apply the migration and record it as
+complete.
+
+Migration files are sent directly to PostgreSQL rather than interpreted by
+`psql`. Consequently, `psql` metacommands such as `\i`, `\set`, and `\copy`
+are not supported.
+
 ## Compiling
 
 The current executable parses and validates these options but the commands are
 placeholders; it does not connect to PostgreSQL or create or execute migrations
 yet.
+
+Prerequisites:
+
+```sh
+sudo apt install libssl-dev libpq-dev pkg-config
+```
 
 To build and test:
 

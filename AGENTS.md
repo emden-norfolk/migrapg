@@ -1,6 +1,16 @@
 This is a database migration utility written in C intended for Postgres on Linux.
 
-Refer to the plan in PLAN.md.
+Refer to the plan in PLAN.md. You may edit this plan.
+
+If you need something that is unavailable, stop and ask for it.
+
+If you need further information, ask for it.
+
+If asked to discuss a concept, do not implement anything until told to proceed.
+
+You may edit this file below this line as your own scratch space.
+
+~~~~
 
 The existing root-level C and Autotools files are exploratory and may be
 removed. Do not preserve their structure or interfaces merely for
