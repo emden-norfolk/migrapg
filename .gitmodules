@@ -1,0 +1,6 @@
+[submodule "flask-migratepg"]
+	path = flask-migratepg
+	url = git@github.com:bezborodow/flask-migratepg.git
+[submodule "libwrouter"]
+	path = libwrouter
+	url = git@github.com:bezborodow/libwrouter.git
