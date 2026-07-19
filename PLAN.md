@@ -11,6 +11,7 @@ Plan:
  * Add Python plugins for Starlette, Flask, and other similar frameworks that
    provide a CLI with them, and thereby wrap the CLI migration tool with the
    CLI of the framework.
+ * Debian package and eventual release to APT repositories.
 
 CLI:
 

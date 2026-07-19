@@ -4,8 +4,8 @@ A tool for managing SQL migrations on PostgreSQL databases.
 
 ## Usage
 
-```
-migrapg -U username -d dbname -h localhost -W
+```sh
+migrapg -U username -d dbname -h localhost -W execute
 ```
 
 ## Connecting to PostgreSQL
@@ -22,13 +22,16 @@ the usual libpq matching, escaping, and file-permission rules apply.
 
 ## Compiling
 
-To build and install:
+The current executable parses and validates these options but the commands are
+placeholders; it does not connect to PostgreSQL or create or execute migrations
+yet.
 
-```
-autoreconf -i
-./configure
-make
-sudo make install
+To build and test:
+
+```sh
+meson setup build
+meson compile -C build
+meson test -C build
 ```
 
 ## Ideas
