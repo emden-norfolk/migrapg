@@ -1,8 +1,8 @@
 Plan:
 
- * Refer to the flask-migratepg plugin. Follow the SQL file conventions
-   therein. Develop a CLI tool that will achieve the same, but as a standalone
-   framework-agnostic utility.
+ * Refer to the flask-migratepg plugin for useful behavior and SQL file
+   conventions. Develop a standalone, framework-agnostic utility; compatibility
+   with the reference implementation is not a constraint.
  * Use libpq's standard connection resolution. Explicit CLI connection options
    take precedence; omitted values fall back to the usual libpq environment,
    service, default, and pgpass handling. Do not implement a separate .pgpass
@@ -27,6 +27,17 @@ CLI:
 
 Execution:
 
+ * Treat the migrations tracking table as internal migrapg state. Embed its
+   `CREATE TABLE IF NOT EXISTS` SQL in the compiled C program and initialise it
+   as part of execution. Do not expose creation of this table as a migration.
+ * Store internal state in the dedicated `migrapg` schema, using the fully
+   qualified table name `migrapg.migrations`. Create this schema and table in
+   each targeted database. One migration history per database is sufficient;
+   multiple independent migration histories within the same database are out
+   of scope.
+ * Store each applied migration's filename, raw 32-byte SHA-256 checksum, and
+   application timestamp. Reject a previously applied migration when its
+   current checksum differs from the recorded checksum.
  * Execute each migration and insert its tracking record in the same database
    transaction. A failure must roll back both the migration and its record.
  * Acquire a PostgreSQL advisory lock for the migration run so that concurrent
@@ -35,6 +46,32 @@ Execution:
  * Define and document how migration files containing transaction-control
    statements, or PostgreSQL statements that cannot execute in a transaction,
    are handled.
+
+Execution sequence:
+
+ 1. Discover, read, sort, and checksum local migration files.
+ 2. Connect to PostgreSQL using libpq connection resolution.
+ 3. Acquire the session-level advisory lock.
+ 4. Initialise the internal tracking table if it does not exist.
+ 5. Load recorded migration filenames and checksums.
+ 6. Reject modified migrations by comparing recorded and current checksums.
+ 7. Execute each pending migration and insert its tracking record in one
+    transaction, rolling back and stopping on the first failure.
+ 8. Release the advisory lock and close the connection on success or failure.
+
+Implementation approach:
+
+ * Implement database state, locking, checksum comparison, transaction, and
+   orchestration functions before doing the final CLI usability pass.
+ * Keep presentation concerns out of the execution functions. Preserve enough
+   structured context, including the execution stage, migration filename, and
+   PostgreSQL diagnostic, for later user-friendly error messages.
+ * Put a concise docblock on the orchestration function documenting the
+   connection and execution sequence, resource ownership, and stop-on-error
+   behavior.
+ * Add integration tests for first-run table initialisation, successful
+   execution, repeat execution, checksum mismatch, rollback on SQL failure,
+   and two concurrent runners.
 
 The two submodules in this repository are provided as a reference and will be
 removed in the future.

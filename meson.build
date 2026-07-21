@@ -17,7 +17,32 @@ add_project_arguments(
 )
 
 libcrypto_dep = dependency('libcrypto')
+libpq_dep = dependency('libpq')
 src_inc = include_directories('src')
+
+connection_lib = static_library(
+    'connection',
+    'src/connection.c',
+    include_directories : src_inc,
+    dependencies : libpq_dep,
+)
+
+connection_dep = declare_dependency(
+    link_with : connection_lib,
+    include_directories : src_inc,
+    dependencies : libpq_dep,
+)
+
+options_lib = static_library(
+    'options',
+    'src/options.c',
+    include_directories : src_inc,
+)
+
+options_dep = declare_dependency(
+    link_with : options_lib,
+    include_directories : src_inc,
+)
 
 migrations_lib = static_library(
     'migrations',
@@ -35,9 +60,8 @@ migrations_dep = declare_dependency(
 migrapg = executable(
     'migrapg',
     'src/main.c',
-    'src/options.c',
     include_directories : src_inc,
-    dependencies : migrations_dep,
+    dependencies : [connection_dep, migrations_dep, options_dep],
     install : true,
 )
 
