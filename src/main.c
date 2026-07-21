@@ -7,6 +7,21 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+/** Translate the parsed CLI policy without coupling option parsing to libpq. */
+static enum migrapg_connection_password_mode
+connection_password_mode(enum migrapg_password_mode mode)
+{
+    switch (mode) {
+    case MIGRAPG_PASSWORD_PROMPT:
+        return MIGRAPG_CONNECTION_PASSWORD_PROMPT;
+    case MIGRAPG_PASSWORD_NEVER:
+        return MIGRAPG_CONNECTION_PASSWORD_NEVER;
+    case MIGRAPG_PASSWORD_DEFAULT:
+        return MIGRAPG_CONNECTION_PASSWORD_DEFAULT;
+    }
+    return MIGRAPG_CONNECTION_PASSWORD_DEFAULT;
+}
+
 /** Parse the command line and dispatch to the selected user-facing command. */
 int
 main(int argc, char **argv)
@@ -29,6 +44,7 @@ main(int argc, char **argv)
             .port = options.port,
             .username = options.username,
             .dbname = options.dbname,
+            .password_mode = connection_password_mode(options.password_mode),
         };
         struct migrapg_execution_error error;
         struct migrapg_execution_report report;

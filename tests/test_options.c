@@ -35,6 +35,7 @@ test_execute_defaults(void)
     CHECK(strcmp(options.migrations_path, MIGRAPG_DEFAULT_MIGRATIONS_PATH) == 0);
 }
 
+/** Verify explicit connection fields and no-prompt policy are retained. */
 static void
 test_execute_connection_options(void)
 {
@@ -51,6 +52,16 @@ test_execute_connection_options(void)
     CHECK(strcmp(options.dbname, "example") == 0);
     CHECK(options.password_mode == MIGRAPG_PASSWORD_NEVER);
     CHECK(strcmp(options.migrations_path, "migrations") == 0);
+}
+
+/** Verify the password flags select the last policy specified. */
+static void
+test_password_prompt_option(void)
+{
+    char *argv[] = {"migrapg", "-w", "-W", "execute", NULL};
+    const struct migrapg_options options = parse(4, argv);
+
+    CHECK(options.password_mode == MIGRAPG_PASSWORD_PROMPT);
 }
 
 static void
@@ -80,6 +91,7 @@ main(void)
 {
     test_execute_defaults();
     test_execute_connection_options();
+    test_password_prompt_option();
     test_connection_string();
     test_new();
     return EXIT_SUCCESS;

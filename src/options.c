@@ -22,6 +22,7 @@ static const struct option long_options[] = {
     {NULL, 0, NULL, 0},
 };
 
+/** Print command, connection, and general option usage. */
 void
 migrapg_options_usage(FILE *stream, const char *program)
 {
@@ -42,7 +43,7 @@ migrapg_options_usage(FILE *stream, const char *program)
         "  -d, --dbname=DBNAME     Database name\n"
         "  -c, --connection-string=CONNINFO\n"
         "                           libpq connection string\n"
-        "  -W, --password          Force a password prompt (future work)\n"
+        "  -W, --password          Force password prompt\n"
         "  -w, --no-password       Never prompt for a password\n"
         "\n"
         "General options:\n"
@@ -53,6 +54,7 @@ migrapg_options_usage(FILE *stream, const char *program)
     );
 }
 
+/** Validate command-specific operands after global options are consumed. */
 static int
 parse_command(
     int argc,
@@ -91,6 +93,7 @@ parse_command(
     return -1;
 }
 
+/** Parse global options and the selected command into an initialized result. */
 enum migrapg_parse_result
 migrapg_options_parse(int argc, char **argv, struct migrapg_options *options)
 {

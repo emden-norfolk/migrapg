@@ -22,7 +22,9 @@ configuration, and built-in defaults.
 When no password is supplied, libpq will fall back to the user's PostgreSQL
 password file (`~/.pgpass`, or the file selected by `PGPASSFILE`). migrapg will
 rely on libpq for this lookup rather than parsing the password file itself, so
-the usual libpq matching, escaping, and file-permission rules apply.
+it prompts only if the server then reports that a password is required. Use
+`-W` to prompt before connecting or `-w` to prohibit prompting. The usual
+libpq matching, escaping, and file-permission rules apply.
 
 ## Migration SQL limitations
 
