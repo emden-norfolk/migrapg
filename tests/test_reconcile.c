@@ -13,7 +13,7 @@
         }                                                                     \
     } while (0)
 
-/* Sorted in-memory lists isolate reconciliation from I/O and PostgreSQL. */
+/** Verify pending, unchanged, and missing files using two sorted histories. */
 static void
 test_pending_and_unchanged(void)
 {
@@ -42,11 +42,15 @@ test_pending_and_unchanged(void)
     CHECK(pending.count == 2);
     CHECK(pending.indexes[0] == 1);
     CHECK(pending.indexes[1] == 2);
+    CHECK(pending.missing_count == 2);
+    CHECK(strcmp(pending.missing_filenames[0], "000_no_longer_local.sql") == 0);
+    CHECK(strcmp(pending.missing_filenames[1], "003_no_longer_local.sql") == 0);
     migrapg_pending_migrations_free(&pending);
     CHECK(pending.indexes == NULL);
     CHECK(pending.count == 0);
 }
 
+/** Verify that a matching filename with changed contents is rejected. */
 static void
 test_checksum_mismatch(void)
 {
@@ -79,6 +83,7 @@ test_checksum_mismatch(void)
     CHECK(error.actual_checksum[0] == 0xaa);
 }
 
+/** Verify that two empty histories produce an empty reconciliation result. */
 static void
 test_empty_lists(void)
 {
@@ -93,6 +98,7 @@ test_empty_lists(void)
     migrapg_pending_migrations_free(&pending);
 }
 
+/** Run isolated reconciliation scenarios. */
 int
 main(void)
 {

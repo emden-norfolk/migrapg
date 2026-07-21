@@ -1,9 +1,6 @@
 test('help', migrapg, args : ['--help'])
 test('version', migrapg, args : ['--version'])
 
-test('parse new defaults', migrapg, args : ['new', 'add_users'])
-test('parse new path', migrapg, args : ['new', 'migrations', 'add_users'])
-
 test('reject missing command', migrapg, should_fail : true)
 test('reject unknown option', migrapg, args : ['--unknown'], should_fail : true)
 test('reject unknown command', migrapg, args : ['unknown'], should_fail : true)
@@ -49,6 +46,15 @@ test(
 )
 
 test(
+    'CLI diagnostics',
+    executable(
+        'test_cli',
+        'test_cli.c',
+        dependencies : cli_dep,
+    ),
+)
+
+test(
     'advisory lock',
     executable(
         'test_lock',
@@ -89,11 +95,11 @@ test(
 
 test(
     'migration runner',
-    executable(
-        'test_runner',
-        'test_runner.c',
-        dependencies : [connection_dep, lock_dep, runner_dep],
-    ),
-    args : [join_paths(meson.current_source_dir(), 'fixtures'), migrapg],
+    import('python').find_installation('python3'),
+    args : [
+        files('test_runner.py'),
+        migrapg,
+        join_paths(meson.current_source_dir(), 'fixtures'),
+    ],
     is_parallel : false,
 )

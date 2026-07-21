@@ -16,7 +16,7 @@
         }                                                                     \
     } while (0)
 
-/* Exercise transaction boundaries against the configured test database. */
+/** Execute a test query and return its result after checking the expected status. */
 static PGresult *
 execute(PGconn *connection, const char *query, ExecStatusType expected)
 {
@@ -30,6 +30,7 @@ execute(PGconn *connection, const char *query, ExecStatusType expected)
     return result;
 }
 
+/** Assert that a scalar count query returns the expected decimal value. */
 static void
 check_count(PGconn *connection, const char *query, const char *expected)
 {
@@ -41,6 +42,7 @@ check_count(PGconn *connection, const char *query, const char *expected)
     PQclear(result);
 }
 
+/** Exercise migration transaction boundaries against the configured database. */
 int
 main(void)
 {
@@ -69,6 +71,12 @@ main(void)
             "(value integer);",
         .checksum = {0x33},
     };
+    struct migrapg_migration boundary = {
+        .sql = "",
+        .checksum = {0x44},
+    };
+    char accepted_filename[256];
+    char rejected_filename[257];
 
     if (connection_string == NULL || connection_string[0] == '\0') {
         fprintf(stderr, "MIGRAPG_TEST_CONNINFO is not defined; skipping\n");
@@ -125,6 +133,21 @@ main(void)
         "0"
     );
     check_count(connection, "SELECT count(*) FROM migrapg.migrations", "1");
+
+    /* Linux permits 255-byte names; the table rejects anything larger. */
+    memset(accepted_filename, 'a', 251);
+    memcpy(accepted_filename + 251, ".sql", 5);
+    boundary.filename = accepted_filename;
+    CHECK(migrapg_migration_execute(connection, &boundary, &error) == 0);
+    check_count(connection, "SELECT count(*) FROM migrapg.migrations", "2");
+
+    memset(rejected_filename, 'b', 252);
+    memcpy(rejected_filename + 252, ".sql", 5);
+    boundary.filename = rejected_filename;
+    CHECK(migrapg_migration_execute(connection, &boundary, &error) == -1);
+    CHECK(error.stage == MIGRAPG_STAGE_RECORD);
+    CHECK(strcmp(error.sqlstate, "23514") == 0);
+    check_count(connection, "SELECT count(*) FROM migrapg.migrations", "2");
 
     PQclear(execute(connection, "DROP TABLE migrapg_executor_test", PGRES_COMMAND_OK));
     PQclear(execute(connection, "DROP SCHEMA migrapg CASCADE", PGRES_COMMAND_OK));

@@ -10,8 +10,11 @@
 struct migrapg_pending_migrations {
     size_t *indexes;
     size_t count;
+    char **missing_filenames;
+    size_t missing_count;
 };
 
+/** Compare sorted local and applied histories and identify pending and missing files. */
 int migrapg_reconcile(
     const struct migrapg_migrations *local,
     const struct migrapg_applied_migrations *applied,
@@ -19,6 +22,7 @@ int migrapg_reconcile(
     struct migrapg_execution_error *error
 );
 
+/** Release all pending indexes and copied missing filenames. */
 void migrapg_pending_migrations_free(
     struct migrapg_pending_migrations *pending
 );

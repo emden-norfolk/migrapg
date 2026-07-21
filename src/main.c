@@ -1,10 +1,13 @@
+#include "cli.h"
 #include "connection.h"
+#include "new_migration.h"
 #include "options.h"
 #include "runner.h"
 
 #include <stdio.h>
 #include <stdlib.h>
 
+/** Parse the command line and dispatch to the selected user-facing command. */
 int
 main(int argc, char **argv)
 {
@@ -13,10 +16,10 @@ main(int argc, char **argv)
         migrapg_options_parse(argc, argv, &options);
 
     if (result == MIGRAPG_PARSE_EXIT)
-        return EXIT_SUCCESS;
+        return MIGRAPG_EXIT_SUCCESS;
     if (result == MIGRAPG_PARSE_ERROR) {
         migrapg_options_usage(stderr, argv[0]);
-        return EXIT_FAILURE;
+        return MIGRAPG_EXIT_USAGE;
     }
 
     if (options.command == MIGRAPG_COMMAND_EXECUTE) {
@@ -28,32 +31,39 @@ main(int argc, char **argv)
             .dbname = options.dbname,
         };
         struct migrapg_execution_error error;
+        struct migrapg_execution_report report;
 
         if (migrapg_execute(
                 options.migrations_path,
                 &connection_options,
+                &report,
                 &error
             ) != 0) {
-            fprintf(
-                stderr,
-                "migrapg: %s%s%s: %s\n",
-                migrapg_execution_stage_name(error.stage),
-                error.filename[0] == '\0' ? "" : " failed for ",
-                error.filename,
-                error.message[0] == '\0'
-                    ? "migration checksum differs from its recorded value"
-                    : error.message
-            );
-            return EXIT_FAILURE;
+            migrapg_cli_print_error(stderr, &error);
+            migrapg_execution_report_free(&report);
+            return MIGRAPG_EXIT_FAILURE;
         }
-        return EXIT_SUCCESS;
+        migrapg_cli_print_warnings(stderr, &report);
+        migrapg_execution_report_free(&report);
+        return MIGRAPG_EXIT_SUCCESS;
     }
 
-    fprintf(
-        stderr,
-        "migrapg: '%s' is not implemented yet\n",
-        "new"
-    );
+    if (options.command == MIGRAPG_COMMAND_NEW) {
+        char created_path[MIGRAPG_NEW_PATH_SIZE];
+        char error[MIGRAPG_NEW_ERROR_SIZE];
 
-    return EXIT_SUCCESS;
+        if (migrapg_new_migration(
+                options.migrations_path,
+                options.migration_name,
+                created_path,
+                error
+            ) != 0) {
+            fprintf(stderr, "migrapg: new: %s\n", error);
+            return MIGRAPG_EXIT_FAILURE;
+        }
+        puts(created_path);
+        return MIGRAPG_EXIT_SUCCESS;
+    }
+
+    return MIGRAPG_EXIT_USAGE;
 }

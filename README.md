@@ -6,7 +6,11 @@ A tool for managing SQL migrations on PostgreSQL databases.
 
 ```sh
 migrapg -U username -d dbname -h localhost -W execute
+migrapg new database/migrations add_users
 ```
+
+`new` creates an empty `YYYYMMDD_NNN_name.sql` file. Names may contain letters,
+digits, underscores, and hyphens.
 
 ## Connecting to PostgreSQL
 
@@ -31,6 +35,19 @@ complete.
 Migration files are sent directly to PostgreSQL rather than interpreted by
 `psql`. Consequently, `psql` metacommands such as `\i`, `\set`, and `\copy`
 are not supported.
+
+## Exit statuses
+
+The CLI uses stable statuses so it can be wrapped by framework integrations:
+
+- `0`: the command completed successfully.
+- `1`: execution failed, including filesystem, connection, checksum, or SQL
+  failures.
+- `2`: command-line usage was invalid.
+
+An applied migration that is no longer present locally produces a warning but
+does not fail execution, because its recorded checksum cannot be compared with
+missing file contents.
 
 ## Compiling
 

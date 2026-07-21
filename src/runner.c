@@ -8,6 +8,18 @@
 
 #include <stdlib.h>
 
+/** Release warning data retained after an execution and reset the report. */
+void
+migrapg_execution_report_free(struct migrapg_execution_report *report)
+{
+    size_t index;
+
+    for (index = 0; index < report->missing_count; ++index)
+        free(report->missing_filenames[index]);
+    free(report->missing_filenames);
+    *report = (struct migrapg_execution_report) {0};
+}
+
 /**
  * Apply a directory as one coherent migration history. Local files are fully
  * validated before opening a database session. The history remains locked from
@@ -22,6 +34,7 @@ int
 migrapg_execute(
     const char *migrations_path,
     const struct migrapg_connection_options *connection_options,
+    struct migrapg_execution_report *report,
     struct migrapg_execution_error *error
 )
 {
@@ -36,6 +49,7 @@ migrapg_execute(
     int locked = 0;
     int failed = 0;
 
+    *report = (struct migrapg_execution_report) {0};
     migrapg_execution_error_reset(error);
     if (migrapg_migrations_read(migrations_path, &local, local_error) != 0) {
         migrapg_execution_error_set_local(
@@ -83,6 +97,12 @@ migrapg_execute(
             goto cleanup;
         }
     }
+
+    /* Warning filenames must outlive the applied-history list. */
+    report->missing_filenames = pending.missing_filenames;
+    report->missing_count = pending.missing_count;
+    pending.missing_filenames = NULL;
+    pending.missing_count = 0;
 
 cleanup:
     migrapg_pending_migrations_free(&pending);
