@@ -63,3 +63,12 @@ test(
         dependencies : [connection_dep, lock_dep, state_dep],
     ),
 )
+
+test(
+    'migration reconciliation',
+    executable(
+        'test_reconcile',
+        'test_reconcile.c',
+        dependencies : reconcile_dep,
+    ),
+)

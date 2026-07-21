@@ -96,6 +96,19 @@ migrations_dep = declare_dependency(
     dependencies : libcrypto_dep,
 )
 
+reconcile_lib = static_library(
+    'reconcile',
+    'src/reconcile.c',
+    include_directories : src_inc,
+    dependencies : [execution_error_dep, migrations_dep, state_dep],
+)
+
+reconcile_dep = declare_dependency(
+    link_with : reconcile_lib,
+    include_directories : src_inc,
+    dependencies : [execution_error_dep, migrations_dep, state_dep],
+)
+
 migrapg = executable(
     'migrapg',
     'src/main.c',
@@ -106,6 +119,7 @@ migrapg = executable(
         lock_dep,
         migrations_dep,
         options_dep,
+        reconcile_dep,
         state_dep,
     ],
     install : true,

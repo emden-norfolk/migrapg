@@ -37,6 +37,8 @@ main(void)
     char connection_error[MIGRAPG_CONNECTION_ERROR_SIZE];
     PGconn *connection;
     PGresult *result;
+    struct migrapg_applied_migrations migrations;
+    size_t index;
 
     if (connection_string == NULL || connection_string[0] == '\0') {
         fprintf(stderr, "MIGRAPG_TEST_CONNINFO is not defined; skipping\n");
@@ -81,7 +83,39 @@ main(void)
     CHECK(strcmp(PQgetvalue(result, 2, 2), "t") == 0);
     PQclear(result);
 
+    PQclear(execute(
+        connection,
+        "INSERT INTO migrapg.migrations (filename, checksum) VALUES "
+        "('z_last.sql', decode(repeat('22', 32), 'hex')), "
+        "('A_first.sql', decode(repeat('11', 32), 'hex'))",
+        PGRES_COMMAND_OK
+    ));
+    CHECK(migrapg_state_load(connection, &migrations, &error) == 0);
+    CHECK(migrations.count == 2);
+    CHECK(strcmp(migrations.items[0].filename, "A_first.sql") == 0);
+    CHECK(strcmp(migrations.items[1].filename, "z_last.sql") == 0);
+    for (index = 0; index < MIGRAPG_CHECKSUM_SIZE; ++index) {
+        CHECK(migrations.items[0].checksum[index] == 0x11);
+        CHECK(migrations.items[1].checksum[index] == 0x22);
+    }
+    migrapg_applied_migrations_free(&migrations);
+    CHECK(migrations.items == NULL);
+    CHECK(migrations.count == 0);
+
     PQclear(execute(connection, "ROLLBACK", PGRES_COMMAND_OK));
+
+    /* A database error must retain its PostgreSQL diagnostics and load stage. */
+    PQclear(execute(connection, "BEGIN", PGRES_COMMAND_OK));
+    PQclear(execute(connection, "DROP SCHEMA IF EXISTS migrapg CASCADE", PGRES_COMMAND_OK));
+    CHECK(migrapg_state_load(connection, &migrations, &error) == -1);
+    CHECK(migrations.items == NULL);
+    CHECK(migrations.count == 0);
+    CHECK(error.kind == MIGRAPG_EXECUTION_ERROR_POSTGRESQL);
+    CHECK(error.stage == MIGRAPG_STAGE_LOAD);
+    CHECK(strcmp(error.sqlstate, "42P01") == 0);
+    CHECK(error.message[0] != '\0');
+    PQclear(execute(connection, "ROLLBACK", PGRES_COMMAND_OK));
+
     CHECK(migrapg_lock_release(connection, &error) == 0);
     PQfinish(connection);
     return EXIT_SUCCESS;
