@@ -48,6 +48,9 @@ struct migrapg_execution_error {
     char detail[MIGRAPG_EXECUTION_ERROR_DETAIL_SIZE];
     char hint[MIGRAPG_EXECUTION_ERROR_HINT_SIZE];
     char context[MIGRAPG_EXECUTION_ERROR_CONTEXT_SIZE];
+    int rollback_failed;
+    char rollback_sqlstate[MIGRAPG_EXECUTION_ERROR_SQLSTATE_SIZE];
+    char rollback_message[MIGRAPG_EXECUTION_ERROR_MESSAGE_SIZE];
     unsigned char expected_checksum[MIGRAPG_CHECKSUM_SIZE];
     unsigned char actual_checksum[MIGRAPG_CHECKSUM_SIZE];
 };
@@ -70,6 +73,13 @@ void migrapg_execution_error_set_connection(
     const PGconn *connection
 );
 
+void migrapg_execution_error_set_postgresql_message(
+    struct migrapg_execution_error *error,
+    enum migrapg_execution_stage stage,
+    const char *filename,
+    const char *message
+);
+
 void migrapg_execution_error_set_result(
     struct migrapg_execution_error *error,
     enum migrapg_execution_stage stage,
@@ -82,6 +92,11 @@ void migrapg_execution_error_set_checksum(
     const char *filename,
     const unsigned char expected[MIGRAPG_CHECKSUM_SIZE],
     const unsigned char actual[MIGRAPG_CHECKSUM_SIZE]
+);
+
+void migrapg_execution_error_set_rollback(
+    struct migrapg_execution_error *error,
+    const struct migrapg_execution_error *rollback_error
 );
 
 const char *migrapg_execution_stage_name(enum migrapg_execution_stage stage);

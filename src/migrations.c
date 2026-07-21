@@ -14,6 +14,7 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
+/* Discovery owns complete SQL buffers and checksums in bytewise filename order. */
 static void
 set_error(char error[MIGRAPG_ERROR_SIZE], const char *format, ...)
 {

@@ -13,6 +13,7 @@
         }                                                                     \
     } while (0)
 
+/* Sorted in-memory lists isolate reconciliation from I/O and PostgreSQL. */
 static void
 test_pending_and_unchanged(void)
 {

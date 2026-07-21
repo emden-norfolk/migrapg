@@ -28,6 +28,7 @@ test(
     ),
 )
 
+# Database tests share the advisory-lock key and disposable migrapg schema.
 test(
     'database connection',
     executable(
@@ -35,6 +36,7 @@ test(
         'test_connection.c',
         dependencies : connection_dep,
     ),
+    is_parallel : false,
 )
 
 test(
@@ -53,6 +55,7 @@ test(
         'test_lock.c',
         dependencies : [connection_dep, lock_dep],
     ),
+    is_parallel : false,
 )
 
 test(
@@ -62,6 +65,7 @@ test(
         'test_state.c',
         dependencies : [connection_dep, lock_dep, state_dep],
     ),
+    is_parallel : false,
 )
 
 test(
@@ -71,4 +75,14 @@ test(
         'test_reconcile.c',
         dependencies : reconcile_dep,
     ),
+)
+
+test(
+    'migration transaction',
+    executable(
+        'test_executor',
+        'test_executor.c',
+        dependencies : [connection_dep, executor_dep, lock_dep, state_dep],
+    ),
+    is_parallel : false,
 )

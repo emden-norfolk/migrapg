@@ -19,6 +19,7 @@
         }                                                                     \
     } while (0)
 
+/* A temporary directory isolates filesystem filtering and ordering behavior. */
 static void
 write_file(const char *directory, const char *filename, const char *contents)
 {

@@ -1,6 +1,6 @@
 #include "connection.h"
-#include "migrations.h"
 #include "options.h"
+#include "runner.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -27,40 +27,25 @@ main(int argc, char **argv)
             .username = options.username,
             .dbname = options.dbname,
         };
-        struct migrapg_migrations migrations;
-        char migration_error[MIGRAPG_ERROR_SIZE];
-        char connection_error[MIGRAPG_CONNECTION_ERROR_SIZE];
-        PGconn *connection;
+        struct migrapg_execution_error error;
 
-        /* Reject local migration errors before opening a database session. */
-        if (migrapg_migrations_read(
+        if (migrapg_execute(
                 options.migrations_path,
-                &migrations,
-                migration_error
+                &connection_options,
+                &error
             ) != 0) {
-            fprintf(stderr, "migrapg: %s\n", migration_error);
+            fprintf(
+                stderr,
+                "migrapg: %s%s%s: %s\n",
+                migrapg_execution_stage_name(error.stage),
+                error.filename[0] == '\0' ? "" : " failed for ",
+                error.filename,
+                error.message[0] == '\0'
+                    ? "migration checksum differs from its recorded value"
+                    : error.message
+            );
             return EXIT_FAILURE;
         }
-        connection = migrapg_connection_open(
-            &connection_options,
-            connection_error
-        );
-        if (connection == NULL) {
-            fprintf(stderr, "migrapg: connection failed: %s\n", connection_error);
-            migrapg_migrations_free(&migrations);
-            return EXIT_FAILURE;
-        }
-        fprintf(
-            stderr,
-            "migrapg: connected to database '%s' as user '%s'; "
-            "discovered %zu migration%s; execution is not implemented yet\n",
-            PQdb(connection),
-            PQuser(connection),
-            migrations.count,
-            migrations.count == 1 ? "" : "s"
-        );
-        PQfinish(connection);
-        migrapg_migrations_free(&migrations);
         return EXIT_SUCCESS;
     }
 

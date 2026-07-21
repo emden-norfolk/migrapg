@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <string.h>
 
+/* Global connection options precede validation of command-specific operands. */
 enum {
     OPTION_HELP = 256,
 };

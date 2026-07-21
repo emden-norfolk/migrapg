@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <string.h>
 
+/* Capture diagnostics now so PGresult and PGconn may be released by callers. */
 static void
 copy_text(char *destination, size_t size, const char *source)
 {
@@ -71,6 +72,18 @@ migrapg_execution_error_set_connection(
         sizeof error->message,
         connection == NULL ? NULL : PQerrorMessage(connection)
     );
+}
+
+void
+migrapg_execution_error_set_postgresql_message(
+    struct migrapg_execution_error *error,
+    enum migrapg_execution_stage stage,
+    const char *filename,
+    const char *message
+)
+{
+    set_common(error, MIGRAPG_EXECUTION_ERROR_POSTGRESQL, stage, filename);
+    copy_text(error->message, sizeof error->message, message);
 }
 
 static void
@@ -151,6 +164,25 @@ migrapg_execution_error_set_checksum(
     );
     memcpy(error->expected_checksum, expected, sizeof error->expected_checksum);
     memcpy(error->actual_checksum, actual, sizeof error->actual_checksum);
+}
+
+void
+migrapg_execution_error_set_rollback(
+    struct migrapg_execution_error *error,
+    const struct migrapg_execution_error *rollback_error
+)
+{
+    error->rollback_failed = 1;
+    copy_text(
+        error->rollback_sqlstate,
+        sizeof error->rollback_sqlstate,
+        rollback_error->sqlstate
+    );
+    copy_text(
+        error->rollback_message,
+        sizeof error->rollback_message,
+        rollback_error->message
+    );
 }
 
 const char *

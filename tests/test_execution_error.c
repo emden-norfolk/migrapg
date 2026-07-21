@@ -14,6 +14,7 @@
         }                                                                     \
     } while (0)
 
+/* Structured errors must outlive the libpq objects that supplied diagnostics. */
 static void
 test_reset_and_local_error(void)
 {
@@ -70,11 +71,55 @@ test_stage_names(void)
     CHECK(strcmp(migrapg_execution_stage_name((enum migrapg_execution_stage)99), "unknown") == 0);
 }
 
+static void
+test_rollback_error(void)
+{
+    struct migrapg_execution_error error;
+    struct migrapg_execution_error rollback_error;
+
+    migrapg_execution_error_set_local(
+        &error,
+        MIGRAPG_STAGE_EXECUTE,
+        "failed.sql",
+        0,
+        "original failure"
+    );
+    migrapg_execution_error_set_local(
+        &rollback_error,
+        MIGRAPG_STAGE_ROLLBACK,
+        "failed.sql",
+        0,
+        "rollback failure"
+    );
+    migrapg_execution_error_set_rollback(&error, &rollback_error);
+    CHECK(error.rollback_failed);
+    CHECK(strcmp(error.rollback_message, "rollback failure") == 0);
+    CHECK(strcmp(error.message, "original failure") == 0);
+}
+
+static void
+test_postgresql_message(void)
+{
+    struct migrapg_execution_error error;
+
+    migrapg_execution_error_set_postgresql_message(
+        &error,
+        MIGRAPG_STAGE_CONNECTION,
+        NULL,
+        "connection refused\n"
+    );
+    CHECK(error.kind == MIGRAPG_EXECUTION_ERROR_POSTGRESQL);
+    CHECK(error.stage == MIGRAPG_STAGE_CONNECTION);
+    CHECK(strcmp(error.message, "connection refused") == 0);
+}
+
 int
 main(void)
 {
     test_reset_and_local_error();
     test_checksum_error();
     test_stage_names();
+    test_rollback_error();
+    test_postgresql_message();
     return EXIT_SUCCESS;
 }

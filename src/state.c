@@ -70,6 +70,7 @@ migrapg_state_load(
     int row;
 
     *migrations = (struct migrapg_applied_migrations) {0};
+    /* Binary results expose bytea checksums directly as their stored 32 bytes. */
     result = PQexecParams(
         connection,
         "SELECT filename, checksum FROM migrapg.migrations "

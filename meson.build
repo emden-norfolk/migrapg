@@ -46,6 +46,19 @@ execution_error_dep = declare_dependency(
     dependencies : libpq_dep,
 )
 
+executor_lib = static_library(
+    'executor',
+    'src/executor.c',
+    include_directories : src_inc,
+    dependencies : [execution_error_dep, libpq_dep],
+)
+
+executor_dep = declare_dependency(
+    link_with : executor_lib,
+    include_directories : src_inc,
+    dependencies : [execution_error_dep, libpq_dep],
+)
+
 lock_lib = static_library(
     'lock',
     'src/lock.c',
@@ -109,6 +122,35 @@ reconcile_dep = declare_dependency(
     dependencies : [execution_error_dep, migrations_dep, state_dep],
 )
 
+runner_lib = static_library(
+    'runner',
+    'src/runner.c',
+    include_directories : src_inc,
+    dependencies : [
+        connection_dep,
+        execution_error_dep,
+        executor_dep,
+        lock_dep,
+        migrations_dep,
+        reconcile_dep,
+        state_dep,
+    ],
+)
+
+runner_dep = declare_dependency(
+    link_with : runner_lib,
+    include_directories : src_inc,
+    dependencies : [
+        connection_dep,
+        execution_error_dep,
+        executor_dep,
+        lock_dep,
+        migrations_dep,
+        reconcile_dep,
+        state_dep,
+    ],
+)
+
 migrapg = executable(
     'migrapg',
     'src/main.c',
@@ -116,10 +158,12 @@ migrapg = executable(
     dependencies : [
         connection_dep,
         execution_error_dep,
+        executor_dep,
         lock_dep,
         migrations_dep,
         options_dep,
         reconcile_dep,
+        runner_dep,
         state_dep,
     ],
     install : true,
