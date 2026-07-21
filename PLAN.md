@@ -11,7 +11,8 @@ Plan:
  * Add Python plugins for Starlette, Flask, and other similar frameworks that
    provide a CLI with them, and thereby wrap the CLI migration tool with the
    CLI of the framework.
- * Debian package and eventual release to APT repositories.
+ * Debian package and eventual release to APT repositories. Packaging is
+   deferred until the binary has been exercised in real projects.
 
 CLI:
 
@@ -59,19 +60,22 @@ Execution sequence:
     transaction, rolling back and stopping on the first failure.
  8. Release the advisory lock and close the connection on success or failure.
 
-Implementation approach:
+Implemented architecture:
 
- * Implement database state, locking, checksum comparison, transaction, and
-   orchestration functions before doing the final CLI usability pass.
+ * Database state, locking, checksum comparison, transaction, orchestration,
+   and CLI usability are implemented.
  * Keep presentation concerns out of the execution functions. Preserve enough
    structured context, including the execution stage, migration filename, and
    PostgreSQL diagnostic, for later user-friendly error messages.
  * Put a concise docblock on the orchestration function documenting the
    connection and execution sequence, resource ownership, and stop-on-error
    behavior.
- * Add integration tests for first-run table initialisation, successful
-   execution, repeat execution, checksum mismatch, rollback on SQL failure,
-   and two concurrent runners.
+ * Integration tests cover first-run table initialisation, successful and
+   repeated execution, checksum mismatch, rollback on SQL failure, and two
+   concurrent runners.
+ * Production modules retain separate C headers and source files but build as
+   one private static library. Black-box executable scenarios use Python;
+   focused algorithm and low-level tests remain in C.
 
 The two submodules in this repository are provided as a reference and will be
 removed in the future.

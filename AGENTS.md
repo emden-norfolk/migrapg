@@ -31,9 +31,8 @@ Implementation notes:
    execution.
  * Preserve deterministic bytewise filename ordering and operate only on
    regular, non-hidden files ending in `.sql`.
- * Consider storing a checksum with each applied filename so that modification
-   of an already-applied migration can be detected. This is not yet a committed
-   requirement in PLAN.md.
+ * Store a raw SHA-256 checksum with each applied filename and reject an applied
+   migration whose local contents have changed.
  * Prefer `text` over a fixed-width `char` column for migration filenames.
  * Integration tests should cover successful execution, rollback on SQL
    failure, repeat execution, modified migrations if checksums are adopted, and
