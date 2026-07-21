@@ -86,3 +86,14 @@ test(
     ),
     is_parallel : false,
 )
+
+test(
+    'migration runner',
+    executable(
+        'test_runner',
+        'test_runner.c',
+        dependencies : [connection_dep, lock_dep, runner_dep],
+    ),
+    args : [join_paths(meson.current_source_dir(), 'fixtures'), migrapg],
+    is_parallel : false,
+)
