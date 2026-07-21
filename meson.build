@@ -59,6 +59,19 @@ lock_dep = declare_dependency(
     dependencies : [execution_error_dep, libpq_dep],
 )
 
+state_lib = static_library(
+    'state',
+    'src/state.c',
+    include_directories : src_inc,
+    dependencies : [execution_error_dep, libpq_dep],
+)
+
+state_dep = declare_dependency(
+    link_with : state_lib,
+    include_directories : src_inc,
+    dependencies : [execution_error_dep, libpq_dep],
+)
+
 options_lib = static_library(
     'options',
     'src/options.c',
@@ -93,6 +106,7 @@ migrapg = executable(
         lock_dep,
         migrations_dep,
         options_dep,
+        state_dep,
     ],
     install : true,
 )

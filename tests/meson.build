@@ -54,3 +54,12 @@ test(
         dependencies : [connection_dep, lock_dep],
     ),
 )
+
+test(
+    'state initialization',
+    executable(
+        'test_state',
+        'test_state.c',
+        dependencies : [connection_dep, lock_dep, state_dep],
+    ),
+)
