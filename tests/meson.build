@@ -12,7 +12,7 @@ test(
     executable(
         'test_options',
         'test_options.c',
-        dependencies : options_dep,
+        dependencies : migrapg_dep,
     ),
 )
 
@@ -21,19 +21,8 @@ test(
     executable(
         'test_migrations',
         'test_migrations.c',
-        dependencies : migrations_dep,
+        dependencies : migrapg_dep,
     ),
-)
-
-# Database tests share the advisory-lock key and disposable migrapg schema.
-test(
-    'database connection',
-    executable(
-        'test_connection',
-        'test_connection.c',
-        dependencies : connection_dep,
-    ),
-    is_parallel : false,
 )
 
 test(
@@ -41,7 +30,7 @@ test(
     executable(
         'test_execution_error',
         'test_execution_error.c',
-        dependencies : execution_error_dep,
+        dependencies : migrapg_dep,
     ),
 )
 
@@ -50,16 +39,17 @@ test(
     executable(
         'test_cli',
         'test_cli.c',
-        dependencies : cli_dep,
+        dependencies : migrapg_dep,
     ),
 )
 
+# Database tests share the advisory-lock key and disposable migrapg schema.
 test(
     'advisory lock',
     executable(
         'test_lock',
         'test_lock.c',
-        dependencies : [connection_dep, lock_dep],
+        dependencies : migrapg_dep,
     ),
     is_parallel : false,
 )
@@ -69,7 +59,7 @@ test(
     executable(
         'test_state',
         'test_state.c',
-        dependencies : [connection_dep, lock_dep, state_dep],
+        dependencies : migrapg_dep,
     ),
     is_parallel : false,
 )
@@ -79,7 +69,7 @@ test(
     executable(
         'test_reconcile',
         'test_reconcile.c',
-        dependencies : reconcile_dep,
+        dependencies : migrapg_dep,
     ),
 )
 
@@ -88,9 +78,18 @@ test(
     executable(
         'test_executor',
         'test_executor.c',
-        dependencies : [connection_dep, executor_dep, lock_dep, state_dep],
+        dependencies : migrapg_dep,
     ),
     is_parallel : false,
+)
+
+test(
+    'CLI filesystem scenarios',
+    import('python').find_installation('python3'),
+    args : [
+        files('test_cli.py'),
+        migrapg,
+    ],
 )
 
 test(

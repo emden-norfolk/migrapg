@@ -2,7 +2,6 @@
 
 import os
 from pathlib import Path
-import re
 import shutil
 import subprocess
 import sys
@@ -169,27 +168,8 @@ def test_concurrent_processes(binary, conninfo, fixtures):
     assert_count(conninfo, "migrapg_runner_concurrency_test", 1)
 
 
-def test_new(binary):
-    """Verify CLI creation, daily sequencing, output, and name validation."""
-    with tempfile.TemporaryDirectory(prefix="migrapg-new-") as directory:
-        first = run([str(binary), "new", directory, "add_users"])
-        second = run([str(binary), "new", directory, "add_users"])
-        first_path = Path(first.stdout.strip())
-        second_path = Path(second.stdout.strip())
-
-        assert first_path.parent == Path(directory)
-        assert second_path.parent == Path(directory)
-        assert re.fullmatch(r"\d{8}_001_add_users\.sql", first_path.name)
-        assert re.fullmatch(r"\d{8}_002_add_users\.sql", second_path.name)
-        assert first_path.read_bytes() == b""
-        assert second_path.read_bytes() == b""
-
-        invalid = run([str(binary), "new", directory, "bad/name"], expected=1)
-        assert "letters, digits" in invalid.stderr
-
-
 def main():
-    """Run black-box CLI scenarios using paths supplied by Meson."""
+    """Run opt-in PostgreSQL black-box scenarios using paths supplied by Meson."""
     conninfo = os.environ.get("MIGRAPG_TEST_CONNINFO")
     if not conninfo:
         print("MIGRAPG_TEST_CONNINFO is not defined; skipping", file=sys.stderr)
@@ -200,7 +180,6 @@ def main():
     binary = Path(sys.argv[1]).resolve()
     fixtures = Path(sys.argv[2])
     try:
-        test_new(binary)
         test_success_repeat_and_checksum(binary, conninfo, fixtures)
         test_sql_failure(binary, conninfo, fixtures)
         test_empty_inputs(binary, conninfo, fixtures)
