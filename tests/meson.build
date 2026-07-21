@@ -36,3 +36,21 @@ test(
         dependencies : connection_dep,
     ),
 )
+
+test(
+    'execution errors',
+    executable(
+        'test_execution_error',
+        'test_execution_error.c',
+        dependencies : execution_error_dep,
+    ),
+)
+
+test(
+    'advisory lock',
+    executable(
+        'test_lock',
+        'test_lock.c',
+        dependencies : [connection_dep, lock_dep],
+    ),
+)

@@ -33,6 +33,32 @@ connection_dep = declare_dependency(
     dependencies : libpq_dep,
 )
 
+execution_error_lib = static_library(
+    'execution_error',
+    'src/execution_error.c',
+    include_directories : src_inc,
+    dependencies : libpq_dep,
+)
+
+execution_error_dep = declare_dependency(
+    link_with : execution_error_lib,
+    include_directories : src_inc,
+    dependencies : libpq_dep,
+)
+
+lock_lib = static_library(
+    'lock',
+    'src/lock.c',
+    include_directories : src_inc,
+    dependencies : [execution_error_dep, libpq_dep],
+)
+
+lock_dep = declare_dependency(
+    link_with : lock_lib,
+    include_directories : src_inc,
+    dependencies : [execution_error_dep, libpq_dep],
+)
+
 options_lib = static_library(
     'options',
     'src/options.c',
@@ -61,7 +87,13 @@ migrapg = executable(
     'migrapg',
     'src/main.c',
     include_directories : src_inc,
-    dependencies : [connection_dep, migrations_dep, options_dep],
+    dependencies : [
+        connection_dep,
+        execution_error_dep,
+        lock_dep,
+        migrations_dep,
+        options_dep,
+    ],
     install : true,
 )
 
