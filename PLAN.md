@@ -76,6 +76,3 @@ Implemented architecture:
  * Production modules retain separate C headers and source files but build as
    one private static library. Black-box executable scenarios use Python;
    focused algorithm and low-level tests remain in C.
-
-The two submodules in this repository are provided as a reference and will be
-removed in the future.
